@@ -111,6 +111,22 @@ public class MainActivity extends Activity {
 
         web.loadUrl(START_URL);
         askPermissions();
+        askNotifPermission();
+        startNotifService();
+    }
+
+    private void askNotifPermission() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) return;
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_PERMS + 1);
+    }
+
+    private void startNotifService() {
+        try {
+            Intent svc = new Intent(this, NotifService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+            else startService(svc);
+        } catch (Exception ignored) { }
     }
 
     private void askPermissions() {

@@ -25,6 +25,13 @@ jobs:
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ghorfa.keystore"
             echo "GHORFA_KEYSTORE=$RUNNER_TEMP/ghorfa.keystore" >> "$GITHUB_ENV"
           fi
+      - name: Write notification key
+        env:
+          NOTIF_KEY: ${{ secrets.NOTIF_KEY }}
+        run: |
+          if [ -z "$NOTIF_KEY" ]; then echo "no NOTIF_KEY secret"; exit 0; fi
+          mkdir -p app/src/main/res/values
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <string name="notif_key">%s</string>\n</resources>\n' "$NOTIF_KEY" > app/src/main/res/values/secrets.xml
       - name: Build release APK
         env:
           GHORFA_STORE_PASS: ${{ secrets.GHORFA_STORE_PASS }}
