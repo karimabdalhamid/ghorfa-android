@@ -1,5 +1,11 @@
 plugins { id("com.android.application") }
 
+val ksFile = System.getenv("GHORFA_KEYSTORE") ?: ""
+val ksPass = System.getenv("GHORFA_STORE_PASS") ?: ""
+val ksAlias = System.getenv("GHORFA_KEY_ALIAS") ?: "ghorfa"
+val ksKeyPass = System.getenv("GHORFA_KEY_PASS") ?: ksPass
+val hasReleaseKey = ksFile.isNotEmpty() && file(ksFile).exists() && ksPass.isNotEmpty()
+
 android {
     namespace = "eg.ghorfa.app"
     compileSdk = 34
@@ -8,14 +14,25 @@ android {
         applicationId = "eg.ghorfa.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(ksFile)
+                storePassword = ksPass
+                keyAlias = ksAlias
+                keyPassword = ksKeyPass
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 
