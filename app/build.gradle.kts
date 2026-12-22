@@ -14,8 +14,8 @@ android {
         applicationId = "eg.ghorfa.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
     }
 
     signingConfigs {
@@ -44,4 +44,6 @@ android {
 
 dependencies {
     implementation("androidx.core:core:1.13.1")
+    implementation("androidx.fragment:fragment:1.6.2")
+    implementation("androidx.biometric:biometric:1.1.0")
 }
