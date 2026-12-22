@@ -2,7 +2,6 @@ package eg.ghorfa.app;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import androidx.fragment.app.FragmentActivity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -25,7 +24,7 @@ import androidx.core.content.FileProvider;
 
 import java.io.File;
 
-public class MainActivity extends FragmentActivity {
+public class MainActivity extends Activity {
 
     private static final String START_URL = "https://ghorfa-eg.pages.dev/";
     private static final int REQ_FILE = 1001;
@@ -112,7 +111,6 @@ public class MainActivity extends FragmentActivity {
         });
 
         web.addJavascriptInterface(new ShareBridge(), "ShareBridge");
-        web.addJavascriptInterface(new BioBridge(), "Bio");
 
         web.loadUrl(START_URL);
         askPermissions();
@@ -138,65 +136,6 @@ public class MainActivity extends FragmentActivity {
                 }
             });
         }
-    }
-
-
-    /** جسر البصمة: الصفحة بتسأل Bio.available() وبعدين Bio.prompt() */
-    public class BioBridge {
-        @JavascriptInterface
-        public boolean available() {
-            try {
-                androidx.biometric.BiometricManager bm = androidx.biometric.BiometricManager.from(MainActivity.this);
-                int ok = bm.canAuthenticate(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-                        | androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
-                return ok == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS;
-            } catch (Throwable t) {
-                return false;
-            }
-        }
-
-        @JavascriptInterface
-        public void prompt() {
-            runOnUiThread(new Runnable() {
-                @Override public void run() {
-                    try {
-                        androidx.biometric.BiometricPrompt prompt = new androidx.biometric.BiometricPrompt(
-                                MainActivity.this,
-                                androidx.core.content.ContextCompat.getMainExecutor(MainActivity.this),
-                                new androidx.biometric.BiometricPrompt.AuthenticationCallback() {
-                                    @Override
-                                    public void onAuthenticationSucceeded(androidx.biometric.BiometricPrompt.AuthenticationResult result) {
-                                        callJs("window.__bioOk&&window.__bioOk()");
-                                    }
-
-                                    @Override
-                                    public void onAuthenticationError(int code, CharSequence msg) {
-                                        callJs("window.__bioErr&&window.__bioErr('" + code + "')");
-                                    }
-                                });
-                        androidx.biometric.BiometricPrompt.PromptInfo info =
-                                new androidx.biometric.BiometricPrompt.PromptInfo.Builder()
-                                        .setTitle("فتح غرفة كريم")
-                                        .setSubtitle("استخدم البصمة أو قفل الجهاز")
-                                        .setAllowedAuthenticators(
-                                                androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-                                                        | androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                                        .build();
-                        prompt.authenticate(info);
-                    } catch (Throwable t) {
-                        callJs("window.__bioErr&&window.__bioErr('x')");
-                    }
-                }
-            });
-        }
-    }
-
-    private void callJs(final String code) {
-        runOnUiThread(new Runnable() {
-            @Override public void run() {
-                try { web.evaluateJavascript(code, null); } catch (Throwable ignored) { }
-            }
-        });
     }
 
     private void askNotifPermission() {
