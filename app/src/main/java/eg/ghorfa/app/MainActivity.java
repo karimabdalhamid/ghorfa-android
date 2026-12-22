@@ -17,6 +17,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -109,10 +110,32 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.addJavascriptInterface(new ShareBridge(), "ShareBridge");
+
         web.loadUrl(START_URL);
         askPermissions();
         askNotifPermission();
         startNotifService();
+    }
+
+    /** جسر المشاركة: بتستدعيه الصفحة لما تدوس «مشاركة» */
+    public class ShareBridge {
+        @JavascriptInterface
+        public void share(final String text) {
+            if (text == null || text.length() == 0) return;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("text/plain");
+                        send.putExtra(Intent.EXTRA_TEXT, text);
+                        Intent chooser = Intent.createChooser(send, "شارك الرسالة");
+                        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(chooser);
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
     }
 
     private void askNotifPermission() {
